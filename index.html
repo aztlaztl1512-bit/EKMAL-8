@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حقيبة القدرات (إكمال الجمل 7) - أ/ عبدالعزيز الفيفي</title>
+    <style>
+        :root { 
+            --primary: #1a237e; --secondary: #37474f; --accent: #ffab00; 
+            --bg: #f4f7f6; --white: #ffffff; --correct: #2e7d32; --wrong: #c62828;
+        }
+        /* تم تعديل وزن الخط ليكون أنحف وأكثر رشاقة بناءً على طلبكم */
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; line-height: 1.7; color: #333; font-weight: 400; }
+        .quiz-card { background: var(--white); width: 100%; max-width: 950px; border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border-top: 15px solid var(--primary); padding: 30px; position: relative; }
+        .header { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 25px; padding-bottom: 15px; }
+        
+        .info-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; position: sticky; top: 10px; z-index: 1000; }
+        .student-badge { background: #e8eaf6; color: var(--primary); padding: 10px 20px; border-radius: 50px; font-weight: 500; border: 2px solid var(--primary); font-size: 0.9rem; }
+        
+        .timer-container { background: var(--secondary); color: white; padding: 10px 25px; border-radius: 50px; font-weight: 500; font-size: 1rem; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .timer-pulse { background: var(--wrong) !important; animation: pulse-animation 0.6s infinite alternate; }
+        @keyframes pulse-animation { from { transform: scale(1); } to { transform: scale(1.15); } }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .option { padding: 16px; border: 2px solid #f0f0f0; border-radius: 15px; cursor: pointer; transition: 0.3s; font-weight: 500; background: #fafafa; font-size: 1rem; text-align: center; }
+        .option:hover { border-color: var(--primary); background: #fdf7ff; transform: translateY(-2px); }
+        .correct-opt { background: var(--correct) !important; color: white; border-color: var(--correct) !important; }
+        .wrong-opt { background: var(--wrong) !important; color: white; border-color: var(--wrong) !important; }
+        
+        .feedback-box { margin-top: 20px; padding: 25px; border-radius: 15px; background: #fffde7; border-right: 10px solid var(--accent); display: none; font-size: 1rem; }
+        .btn { background: var(--secondary); color: white; padding: 16px 45px; border: none; border-radius: 12px; cursor: pointer; font-size: 1.1rem; font-weight: 500; transition: 0.3s; }
+        .btn:hover { background: var(--primary); }
+
+        .result-table { width: 100%; border-collapse: collapse; margin-top: 25px; background: white; font-size: 0.85rem; }
+        .result-table th { background: var(--primary); color: white; padding: 12px; }
+        .result-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        
+        .hidden { display: none; }
+        .locked { text-align: center; color: red; padding: 50px; border: 5px solid red; border-radius: 20px; background: white; }
+    </style>
+</head>
+<body id="main-body">
+
+<div class="quiz-card" id="quiz-container">
+    <div class="header">
+        <h3 id="author-name">✨ أ / عبدالعزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</h3>
+        <h2 id="quiz-title">إكمال الجمل - النموذج الماسي (7)</h2>
+    </div>
+
+    <div id="start-page" style="text-align: center;">
+        <p style="font-size: 1.1rem; margin-bottom: 20px;">⏱️ 45 ثانية للجملة | 🔀 خلط عشوائي كامل | 💡 </p>
+        <input type="text" id="studentNameInput" placeholder="أدخل اسمك الثلاثي لبدء التحدي..." style="width: 75%; padding: 15px; border-radius: 10px; border: 2px solid #ccc; text-align: center; font-size: 1rem; margin-bottom: 20px;">
+        <br><button class="btn" onclick="startQuizAction()">ابدأ الاختبار 🚀</button>
+    </div>
+
+    <div id="quiz-page" class="hidden">
+        <div class="info-bar">
+            <div id="current-student-display" class="student-badge"></div>
+            <div id="timer-box" class="timer-container">⏳ المتبقي: <span id="timer-val">45</span> ثانية</div>
+        </div>
+        <div id="progress-text" style="font-weight: 500; color: var(--primary); margin-bottom: 10px; font-size: 0.9rem;"></div>
+        <div id="question-display" style="font-size: 1.4rem; text-align: right; margin: 25px 0; font-weight: 500; color: #333; background: #f9f9f9; padding: 25px; border-radius: 20px; border: 1px solid #eee;"></div>
+        <div id="options-container" class="options-grid"></div>
+        <div id="feedback-display" class="feedback-box"></div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button id="next-btn" class="btn hidden" onclick="loadNextQuestion()">السؤال التالي ⮕</button>
+        </div>
+    </div>
+
+    <div id="result-page" class="hidden">
+        <div style="text-align: center; padding: 25px; background: #e8eaf6; border-radius: 20px; border: 3px solid var(--primary); margin-bottom: 25px;">
+            <h1 id="score-display" style="color: var(--primary); margin:0; font-size: 2.5rem;"></h1>
+            <h2 id="final-student-name" style="color: var(--secondary); margin-top: 10px; font-size: 1.2rem;"></h2>
+        </div>
+        <table class="result-table">
+            <thead>
+                <tr>
+                    <th>الجملة</th>
+                    <th>إجابتك</th>
+                    <th>الصحيحة</th>
+                </tr>
+            </thead>
+            <tbody id="summary-body"></tbody>
+        </table>
+        <div style="text-align: center; margin-top: 30px;">
+            <p style="font-weight: 500; color: var(--primary);">✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</p>
+            <button class="btn" onclick="location.reload()">إعادة الاختبار 🔀</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function protect() {
+        const teacher = "عبدالعزيز الفيفي";
+        setInterval(() => {
+            const auth = document.getElementById('author-name');
+            if (!auth || !auth.innerText.includes(teacher)) {
+                document.getElementById('main-body').innerHTML = '<div class="locked"><h1>⚠️ خرق حماية الملكية</h1><p>هذا العمل ملك للأستاذ عبدالعزيز الفيفي.</p></div>';
+            }
+        }, 3000);
+    })();
+
+    const masterPool = [
+        { q: "1. إن الشاب الذي لا يقتنع بالقليل من .......... ولا يعرف .......... عند الفشل لجدير بالاحترام والتقدير في مجتمعه.", opts: ["أ- العلم - اليأس", "ب- المال - الصبر", "ج- العمل - الخوف", "د- الوقت - الندم"], a: "أ- العلم - اليأس" },
+        { q: "2. المدخنون .......... مجهوداً أقل من مجهود غير المدخنين في .......... المجتمع وفي عملهم اليومي بسبب تراجع صحتهم.", opts: ["أ- يبذلون - خدمة", "ب- ينجزون - نهضة", "ج- يعملون - تخلف", "د- يستهلكون - تطوير"], a: "أ- يبذلون - خدمة" },
+        { q: "3. إذا رددت الإساءة بـ.......... صرت تابعاً لمن أساء إليك؛ لأن عدوك في هذه الحالة قد ألزمك بـ..........", opts: ["أ- الإحسان - أخلاقه", "ب- مثلها - أخلاقه", "ج- سوء - طباعه", "د- غضب - أسلوبه"], a: "ب- مثلها - أخلاقه" },
+        { q: "4. نحن لا نشعر بالشيء وجماله إلا في النهاية، ونحب بعضنا في الفراق أكثر، ولا نشعر بجمال اللحظات إلا بعد أن تصبح ..........", opts: ["أ- ذكرى", "ب- سراباً", "ج- حقيقة", "د- واقعاً"], a: "أ- ذكرى" },
+        { q: "5. القوة الحقيقية لا يقصد بها القوة ........ فقط بل القوة الحقيقية هي التي تتمثل بـ ....... التي لا يهزها شيء ولا تقهر.", opts: ["أ- البدنية - الصمود", "ب- الجسدية - الإرادة", "ج- المادية - القوة", "د- النفسية - العقلية"], a: "ب- الجسدية - الإرادة" },
+        { q: "6. الكثير من الناس يبررون .......... بأعذار جوفاء لا قيمة لها، مما قد يؤدي بهم يوماً ما إلى .......... التام.", opts: ["أ- فشلهم - افلاسهم", "ب- نجاحهم - غرورهم", "ج- اخفاقهم - تقدمهم", "د- تأخرهم - تميزهم"], a: "أ- فشلهم - افلاسهم" },
+        { q: "7. إذا ذهبت الى العمل فيجب عليك ترتيب الأشياء .......... على مكتبك ولا تبقي إلا الأشياء التي لها علاقة بعملك ..........", opts: ["أ- المتراكمة - الآني", "ب- الكثيرة - الهام", "ج- القديمة - الوظيفي", "د- المبعثرة - المباشر"], a: "أ- المتراكمة - الآني" },
+        { q: "8. من لا يثبت على رأي يكون كالصحيفة ويكون عرضة لـ .......... وفريسة لآراء الآخرين وهدفاً يمكن .......... به بسهولة.", opts: ["أ- التردد - الإيقاع", "ب- النقد - المساس", "ج- الظفر - الفوز", "د- السخرية - التلاعب"], a: "أ- التردد - الإيقاع" },
+        { q: "9. يقال أن رجلاً بلغ من ..... غايته، فإذا أتاه درهماً ناجاه وقال: كم قطعت أرضاً؟ والآن دخلت الدار فلا ......... أبداً.", opts: ["أ- الكرم - تخرج", "ب- البخل - تغادرها", "ج- القبح - تذهب", "د- الفقر - تتركها"], a: "ب- البخل - تغادرها" },
+        { q: "10. إن .... مع النفس في مراجعة الأخطاء يؤدي الي الفشل، لذلك يحتاج الانسان دائماً إلى ادارة و...... لنجاح نفسه.", opts: ["أ- التوازي - حزم", "ب- التهاون - مرونة", "ج- الإهمال - قوة", "د- الضعف - صبر"], a: "أ- التوازي - حزم" },
+        { q: "11. الطلاقة .......... هي ملكة تعين الإنسان وتساعده على حسن .......... عن أفكاره وإقناع المستمعين.", opts: ["أ- اللفظية - التعبير", "ب- الفكرية - الاستماع", "ج- اللغوية - الكتابة", "د- الشخصية - الظهور"], a: "أ- اللفظية - التعبير" },
+        { q: "12. اتقبل رأي الناقد والحاسد بصدر رحب، فالأول .......... مساري الخاطئ، والثاني .......... من اصراري على النجاح.", opts: ["أ- يمهد - يقلل", "ب- يصحح - يزيد", "ج- يوجه - يضعف", "د- يعدل - ينقص"], a: "ب- يصحح - يزيد" },
+        { q: "13. عجبت لمن يشتري المماليك بماله الخاص، ولا يشتري الاحرار بـ .......... الذي لا يكلفه درهماً.", opts: ["أ- معروفه", "ب- كرمه", "ج- جاهه", "د- صدقه"], a: "أ- معروفه" },
+        { q: "14. الجسر الموصل بين الأحلام و.......... هو .......... الدؤوب الذي لا يعرف الملل.", opts: ["أ- الحقيقة - الإصرار", "ب- الواقع - العمل", "ج- النجاح - الصبر", "د- القمة - السعي"], a: "ب- الواقع - العمل" },
+        { q: "15. معرفة كيفية .......... الآخرين في المواقف المختلفة يمكننا من .......... سلوكياتهم التي تبدو غريبة عنا.", opts: ["أ- تفكير - تقبل", "ب- تعامل - رفض", "ج- حديث - فهم", "د- نقد - تجاهل"], a: "أ- تفكير - تقبل" },
+        { q: "16. الإدارة الناجحة لابد أن تكون .......... في جوهرها، ولكن المدير الذكي يجب أن يستأثر بالقرارات ..........", opts: ["أ- جماعية - مهمة", "ب- فردية - بسيطة", "ج- تشاورية - عادية", "د- مركزية - ثانوية"], a: "أ- جماعية - مهمة" },
+        { q: "17. افتح ........ للأفكار الجديدة والابتكارات المبدعة ولا ترفضها لمجرد أنها ........ ولم تعتد عليها.", opts: ["أ- قلبك - غريبة", "ب- ذهنك - جديدة", "ج- عقلك - مختلفة", "د- بابك - صعبة"], a: "ب- ذهنك - جديدة" },
+        { q: "18. نستخدم ...... في الحملات الطبية والوقائية الواسعة التي تهدف إلى .......... المجتمع من الأوبئة.", opts: ["أ- اللقاح - التطعيم", "ب- الدم - التبرع", "ج- الدواء - العلاج", "د- الوعي - تثقيف"], a: "أ- اللقاح - التطعيم" },
+        { q: "19. ترك الذنب في البداية اخف بكثير من تقديم .......... بعد فوات الأوان.", opts: ["أ- العقوبة", "ب- العذر", "ج- الاعتذار", "د- العفو"], a: "ج- الاعتذار" },
+        { q: "20. لا فائدة من الدنيا .......... المليئة بالفرص، إذا كان حذاؤك .......... ويمنعك من المشي.", opts: ["أ- الواسعة - ضيق", "ب- الجميلة - ممزق", "ج- الكبيرة - قديماً", "د- الرحبة - متسخاً"], a: "أ- الواسعة - ضيق" },
+        { q: "21. الثروات الحقيقية للأمم تكمن .......... وليس .......... الذي قد يذهب في أي وقت.", opts: ["أ- بالعقول - بالأموال", "ب- بالعقل - بالمال", "ج- بالخلق - بالجاه", "د- بالعمل - بالراحة"], a: "ب- بالعقل - بالمال" },
+        { q: "22. الكبر على الباطل يعتبر .......... في ميزان الحكمة، بينما الكبر على الحق يعد .......... وظلماً.", opts: ["أ- واجباً - باطلاً", "ب- حلالاً - حراماً", "ج- فضيلة - رذيلة", "د- قوة - ضعفاً"], a: "أ- واجباً - باطلاً" },
+        { q: "23. الطبيب الحاذق هو من .......... مرضاه بكل إخلاص، وما يفعله يعتبر .......... ، والشفاء بيد الله.", opts: ["أ- يداوى (يعالج) - سبب", "ب- يشخص - اجتهاداً", "ج- يريح - واجباً", "د- يسعف - مساعدة"], a: "أ- يداوى (يعالج) - سبب" },
+        { q: "24. تكثف وزارة الصحة جهودها الإعلامية .......... الناس من خطر إهمال بعض الأمراض المزمنة وتوعيتهم بطرق الوقاية.", opts: ["أ- لتحذير", "ب- لشفاء", "ج- لإبعاد", "د- لترهيب"], a: "أ- لتحذير" },
+        { q: "25. ليس الفاشل من يخفق في .......... أعماله مرة، وإنما الفاشل من يعلق إخفاقه الدائم على شماعة ..........", opts: ["أ- إنجاز - الآخرين", "ب- تأدية - الظروف", "ج- إنهاء - الحظ", "د- إتمام - القدر"], a: "أ- إنجاز - الآخرين" }
+    ];
+
+    let currentIdx = 0, score = 0, timer, timeLeft = 45, logs = [], activeQs = [], sName = "";
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function startQuizAction() {
+        sName = document.getElementById('studentNameInput').value;
+        if (!sName.trim()) return alert("يرجى كتابة الاسم الثلاثي");
+        activeQs = shuffle([...masterPool]); 
+        document.getElementById('current-student-display').innerText = "👤 المتحدي: " + sName;
+        document.getElementById('start-page').classList.add('hidden');
+        document.getElementById('quiz-page').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function startTimer() {
+        clearInterval(timer); timeLeft = 45;
+        const tBox = document.getElementById('timer-box');
+        const tVal = document.getElementById('timer-val');
+        tBox.classList.remove('timer-pulse'); tVal.innerText = timeLeft;
+        timer = setInterval(() => {
+            timeLeft--; tVal.innerText = timeLeft;
+            if (timeLeft <= 5) tBox.classList.add('timer-pulse');
+            if (timeLeft <= 0) { clearInterval(timer); handleAns(null, null); }
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        if (currentIdx >= activeQs.length) return endQuiz();
+        const q = activeQs[currentIdx];
+        document.getElementById('progress-text').innerText = `جملة ${currentIdx + 1} من ${activeQs.length}`;
+        document.getElementById('question-display').innerText = q.q;
+        document.getElementById('feedback-display').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+        const box = document.getElementById('options-container'); box.innerHTML = '';
+        shuffle([...q.opts]).forEach(opt => {
+            const div = document.createElement('div'); div.className = 'option'; div.innerText = opt;
+            div.onclick = () => handleAns(opt, div); box.appendChild(div);
+        });
+        startTimer();
+    }
+
+    function handleAns(sel, el) {
+        clearInterval(timer);
+        document.getElementById('timer-box').classList.remove('timer-pulse');
+        const q = activeQs[currentIdx];
+        const opts = document.querySelectorAll('.option');
+        opts.forEach(o => o.onclick = null);
+        let isCorrect = (sel === q.a);
+        if (isCorrect) { if(el) el.classList.add('correct-opt'); score++; }
+        else { if(el) el.classList.add('wrong-opt'); opts.forEach(o => { if(o.innerText === q.a) o.classList.add('correct-opt'); }); }
+        const fb = document.getElementById('feedback-display');
+        fb.style.display = 'block';
+        fb.innerHTML = `<strong>💡 التحليل:</strong> ${isCorrect ? 'أحسنت! إجابة صحيحة.' : 'الإجابة الصحيحة محددة بالأخضر.'}<br><br><small>✨ أ / عبدالعزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</small>`;
+        document.getElementById('next-btn').classList.remove('hidden');
+        logs.push({ q: q.q, user: sel || "انتهى الوقت ⏰", correct: q.a });
+    }
+
+    function loadNextQuestion() { currentIdx++; loadQuestion(); }
+
+    function endQuiz() {
+        document.getElementById('quiz-page').classList.add('hidden');
+        document.getElementById('result-page').classList.remove('hidden');
+        document.getElementById('score-display').innerText = `الدرجة: ${score} من ${activeQs.length}`;
+        document.getElementById('final-student-name').innerText = `اسم المتحدي: ${sName}`;
+        const tbody = document.getElementById('summary-body');
+        logs.forEach(l => {
+            tbody.innerHTML += `<tr><td>${l.q}</td><td style="color:${l.user === l.correct ? 'green':'red'}">${l.user}</td><td style="color:green; font-weight:bold">${l.correct}</td></tr>`;
+        });
+    }
+</script>
+</body>
+</html>
